@@ -1,4 +1,5 @@
 #include "sistema_interno.h"
+#include <atomic>
 #include <stdlib.h>
 #include <string.h>
 
@@ -52,12 +53,12 @@ Resultado sistema_inicializar(Sistema *sistema) {
     if (!sistema) {
         return SIS_ARGUMENTO_INVALIDO;
     }
-    Diretorio *raiz = calloc(1, sizeof *raiz);
+    Diretorio *raiz = static_cast<Diretorio *>(calloc(1, sizeof *raiz));
     if (!raiz) {
         memset(sistema, 0, sizeof *sistema);
         return SIS_SEM_MEMORIA;
     }
-    Usuario *usuarios = calloc(TOTAL_USUARIOS, sizeof *usuarios);
+    Usuario *usuarios = static_cast<Usuario *>(calloc(TOTAL_USUARIOS, sizeof *usuarios));
     if (!usuarios) {
         free(raiz);
         memset(sistema, 0, sizeof *sistema);
@@ -69,6 +70,8 @@ Resultado sistema_inicializar(Sistema *sistema) {
     strcpy(raiz->nome, "/");
     sistema->raiz = raiz;
     sistema->atual = raiz;
+    static std::atomic<uint64_t> proxima_sessao{1};
+    sistema->sessao = proxima_sessao.fetch_add(1, std::memory_order_relaxed);
     sistema->proximo_id = 1;
     const char *nomes[] = {"ana", "bruno", "carla"};
     for (size_t i = 0; i < TOTAL_USUARIOS; ++i) {
@@ -109,7 +112,11 @@ const char *resultado_mensagem(Resultado resultado) {
                                       "IDs esgotados",
                                       "Buffer insuficiente",
                                       "Erro de relogio",
-                                      "Limite de usuarios atingido"};
+                                      "Limite de usuarios atingido",
+                                      "Descritor invalido",
+                                      "Tabela de descritores cheia",
+                                      "Arquivo aberto",
+                                      "Arquivo bloqueado"};
     return (unsigned)resultado < sizeof mensagens / sizeof *mensagens ? mensagens[resultado]
                                                                       : "Resultado invalido";
 }

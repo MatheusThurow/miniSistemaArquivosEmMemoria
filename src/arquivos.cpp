@@ -76,7 +76,7 @@ static Resultado preparar_novo_arquivo(Sistema *sistema, Diretorio *diretorio, c
     if (agora == (time_t)-1) {
         return SIS_ERRO_RELOGIO;
     }
-    Arquivo *arquivo = calloc(1, sizeof *arquivo);
+    Arquivo *arquivo = static_cast<Arquivo *>(calloc(1, sizeof *arquivo));
     if (!arquivo) {
         return SIS_SEM_MEMORIA;
     }
@@ -102,8 +102,8 @@ static Resultado preparar_vetor_arquivos(Diretorio *diretorio, Arquivo ***vetor,
         return SIS_OK;
     }
     *vetor =
-        criar_vetor_maior(diretorio->arquivos, diretorio->quantidade_arquivos,
-                          diretorio->capacidade_arquivos, sizeof *diretorio->arquivos, capacidade);
+        static_cast<Arquivo **>(criar_vetor_maior(diretorio->arquivos, diretorio->quantidade_arquivos,
+                          diretorio->capacidade_arquivos, sizeof *diretorio->arquivos, capacidade));
     return *vetor ? SIS_OK : SIS_SEM_MEMORIA;
 }
 
@@ -159,6 +159,11 @@ Resultado sistema_escrever_arquivo(Sistema *sistema, const char *nome,
     if (!arquivo_tem_permissao(arquivo, obter_usuario_atual(sistema), PERM_W)) {
         return SIS_PERMISSAO_NEGADA;
     }
+    return escrever_conteudo(sistema, arquivo, conteudo, tamanho);
+}
+
+Resultado escrever_conteudo(Sistema *sistema, Arquivo *arquivo,
+                             const unsigned char *conteudo, size_t tamanho) {
     if (!conteudo && tamanho) {
         return SIS_ARGUMENTO_INVALIDO;
     }
@@ -174,7 +179,7 @@ Resultado sistema_escrever_arquivo(Sistema *sistema, const char *nome,
     if (agora == (time_t)-1) {
         return SIS_ERRO_RELOGIO;
     }
-    resultado = disco_reescrever(&sistema->disco, arquivo, conteudo, tamanho);
+    Resultado resultado = disco_reescrever(&sistema->disco, arquivo, conteudo, tamanho);
     if (resultado == SIS_OK) {
         arquivo->modificacao = agora;
     }
@@ -192,11 +197,16 @@ Resultado sistema_ler_arquivo(Sistema *sistema, const char *nome, unsigned char 
     if (!arquivo_tem_permissao(arquivo, obter_usuario_atual(sistema), PERM_R)) {
         return SIS_PERMISSAO_NEGADA;
     }
+    return ler_conteudo(sistema, arquivo, saida, capacidade, lido);
+}
+
+Resultado ler_conteudo(Sistema *sistema, Arquivo *arquivo, unsigned char *saida,
+                        size_t capacidade, size_t *lido) {
     time_t agora = time(NULL);
     if (agora == (time_t)-1) {
         return SIS_ERRO_RELOGIO;
     }
-    resultado = disco_ler(&sistema->disco, arquivo, saida, capacidade, lido);
+    Resultado resultado = disco_ler(&sistema->disco, arquivo, saida, capacidade, lido);
     if (resultado == SIS_OK) {
         arquivo->acesso = agora;
     }
@@ -337,6 +347,9 @@ Resultado sistema_excluir_arquivo(Sistema *sistema, const char *nome) {
     }
     if (!arquivo_e_proprietario(arquivo, obter_usuario_atual(sistema))) {
         return SIS_PERMISSAO_NEGADA;
+    }
+    if (arquivo->descritores_abertos) {
+        return SIS_ARQUIVO_ABERTO;
     }
     disco_liberar(&sistema->disco, arquivo->blocos, arquivo->quantidade_blocos);
     retirar_arquivo_da_pasta(sistema->atual, arquivo);

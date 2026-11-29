@@ -124,7 +124,7 @@ Resultado sistema_criar_pasta(Sistema *sistema, const char *nome) {
     if (profundidade >= MAX_PROFUNDIDADE) {
         return SIS_PROFUNDIDADE_MAXIMA;
     }
-    Diretorio *diretorio = calloc(1, sizeof *diretorio);
+    Diretorio *diretorio = static_cast<Diretorio *>(calloc(1, sizeof *diretorio));
     if (!diretorio) {
         return SIS_SEM_MEMORIA;
     }
@@ -132,8 +132,8 @@ Resultado sistema_criar_pasta(Sistema *sistema, const char *nome) {
     if (pai->quantidade_subpastas == pai->capacidade_subpastas) {
         size_t capacidade;
         Diretorio **novas_pastas =
-            criar_vetor_maior(pai->subpastas, pai->quantidade_subpastas, pai->capacidade_subpastas,
-                              sizeof *pai->subpastas, &capacidade);
+            static_cast<Diretorio **>(criar_vetor_maior(pai->subpastas, pai->quantidade_subpastas, pai->capacidade_subpastas,
+                              sizeof *pai->subpastas, &capacidade));
         if (!novas_pastas) {
             free(diretorio);
             return SIS_SEM_MEMORIA;

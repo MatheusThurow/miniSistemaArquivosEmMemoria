@@ -13,4 +13,9 @@ Diretorio *buscar_pasta(const Diretorio *diretorio, const char *nome);
 bool nome_ja_existe(const Diretorio *diretorio, const char *nome);
 Resultado obter_arquivo_atual(Sistema *sistema, const char *nome, Arquivo **arquivo);
 
+Resultado ler_conteudo(Sistema *sistema, Arquivo *arquivo, unsigned char *saida,
+                        size_t capacidade, size_t *lido);
+Resultado escrever_conteudo(Sistema *sistema, Arquivo *arquivo,
+                             const unsigned char *conteudo, size_t tamanho);
+
 #endif

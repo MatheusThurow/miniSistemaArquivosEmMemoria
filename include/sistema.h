@@ -40,7 +40,11 @@ typedef enum {
     SIS_ID_ESGOTADO,
     SIS_BUFFER_INSUFICIENTE,
     SIS_ERRO_RELOGIO,
-    SIS_USUARIOS_CHEIO
+    SIS_USUARIOS_CHEIO,
+    SIS_FD_INVALIDO,
+    SIS_TABELA_FDS_CHEIA,
+    SIS_ARQUIVO_ABERTO,
+    SIS_ARQUIVO_BLOQUEADO
 } Resultado;
 
 typedef enum { GRUPO_ALUNOS = 1, GRUPO_VISITANTES } Grupo;
@@ -64,6 +68,9 @@ typedef struct {
     unsigned int permissoes;
     size_t quantidade_blocos;
     size_t blocos[MAX_BLOCOS_ARQUIVO];
+    size_t descritores_abertos;
+    unsigned int pid_bloqueio;
+    int fd_bloqueio;
 } Arquivo;
 
 typedef struct Diretorio {
@@ -92,6 +99,7 @@ typedef struct {
     Disco disco;
     // ids comecam em 1; zero indica esgotamento
     uint64_t proximo_id;
+    uint64_t sessao;
 } Sistema;
 
 // regras detalhadas de uso e memoria em docs/contratos_t01md

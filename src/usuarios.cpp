@@ -45,8 +45,8 @@ Resultado sistema_criar_usuario(Sistema *sistema, const char *nome, Grupo grupo)
     if (sistema->quantidade_usuarios == sistema->capacidade_usuarios) {
         size_t capacidade;
         Usuario *novos_usuarios =
-            criar_vetor_maior(sistema->usuarios, sistema->quantidade_usuarios,
-                              sistema->capacidade_usuarios, sizeof *sistema->usuarios, &capacidade);
+            static_cast<Usuario *>(criar_vetor_maior(sistema->usuarios, sistema->quantidade_usuarios,
+                              sistema->capacidade_usuarios, sizeof *sistema->usuarios, &capacidade));
         if (!novos_usuarios) {
             return SIS_SEM_MEMORIA;
         }
@@ -54,7 +54,7 @@ Resultado sistema_criar_usuario(Sistema *sistema, const char *nome, Grupo grupo)
         sistema->usuarios = novos_usuarios;
         sistema->capacidade_usuarios = capacidade;
     }
-    Usuario novo_usuario = {0};
+    Usuario novo_usuario = {};
     novo_usuario.id = (unsigned int)sistema->quantidade_usuarios + 1;
     strcpy(novo_usuario.nome, nome);
     novo_usuario.grupo = grupo;
